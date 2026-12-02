@@ -64,9 +64,6 @@
   # Set your time zone.
   time.timeZone = "Asia/Kolkata";
 
-  # Niri wayland compositor
-    programs.niri.enable = true;
-
   # XDG Desktop Portal for Niri
     xdg.portal = {
 	enable = true;
