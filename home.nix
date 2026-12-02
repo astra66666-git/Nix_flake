@@ -33,8 +33,6 @@
         nano
         fish
         hplipWithPlugin
-        apparmor-utils
-        apparmor-bin-utils
   };
 
   # Bash
