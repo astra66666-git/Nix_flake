@@ -1,68 +1,150 @@
-{ pkgs, ... }:
 
+{ pkgs, ... }:
 {
+  # Hardware configuration
   imports = [
-    ./packages/application.nix
-    ./packages/tools.nix
-    ./packages/niri.nix
+    ./hardware-configuration.nix
   ];
 
-  # User information
-  home.username = "astra";
-  home.homeDirectory = "/home/astra";
-  home.stateVersion = "26.05";
+  # Bootloader
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
 
-  # Git
-  programs.git.enable = true;
+  # Automatic garbage collection
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
 
-  # Bash
-  programs.bash = {
+  # Nix build optimization
+  nix.settings = {
+    max-jobs = 2;
+    cores = 3;
+    auto-optimise-store = true;
+
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+  };
+
+  # ZRAM
+  zramSwap = {
+    enable = true;
+    algorithm = "lz4";
+    memoryPercent = 50;
+  };
+
+  # Hostname
+  networking.hostName = "nixos-astra";
+
+  # Networking
+  networking.networkmanager.enable = true;
+
+  # Firewall
+  networking.nftables.enable = true;
+
+  networking.firewall = {
+    enable = true;
+    allowedTCPPorts = [ 53317 ];
+    allowedUDPPorts = [ 53317 ];
+  };
+
+  # Allow unfree packages
+  nixpkgs.config.allowUnfree = true;
+
+  # GVFS and removable storage
+  services.gvfs.enable = true;
+  services.udisks2.enable = true;
+
+  # AMD graphics
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
+
+  # AMD CPU microcode
+  hardware.cpu.amd.updateMicrocode = true;
+
+  # Bluetooth
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
+
+  # Power management
+  services.power-profiles-daemon.enable = true;
+  services.upower.enable = true;
+
+  # Audio
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
+
+  services.pulseaudio.enable = false;
+
+  # Timezone
+  time.timeZone = "Asia/Kolkata";
+
+  # Niri system integration
+  programs.niri.enable = true;
+
+  # Greetd login manager
+  services.greetd = {
     enable = true;
 
-    shellAliases = {
-      btw = "echo i use nixos, btw";
+    settings.default_session = {
+      command =
+        "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd niri-session";
+
+      user = "greeter";
     };
   };
 
-  # GTK themes
-  gtk = {
+  # Polkit
+  security.polkit.enable = true;
+
+  # User
+  users.users.astra = {
+    isNormalUser = true;
+
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "video"
+      "audio"
+    ];
+  };
+
+  # AppArmor
+  security.apparmor.enable = true;
+
+  # AppImage support
+  programs.appimage = {
     enable = true;
-
-    theme = {
-      name = "adw-gtk3-dark";
-      package = pkgs.adw-gtk3;
-    };
-
-    iconTheme = {
-      name = "Papirus-Dark";
-      package = pkgs.papirus-icon-theme;
-    };
-
-    cursorTheme = {
-      name = "Bibata-Modern-Ice";
-      package = pkgs.bibata-cursors;
-      size = 24;
-    };
-
-    gtk3.extraConfig = {
-      gtk-application-prefer-dark-theme = 1;
-    };
-
-    gtk4.extraConfig = {
-      gtk-application-prefer-dark-theme = 1;
-    };
+    binfmt = true;
   };
 
-  # Cursor for GTK, Niri, Wayland and XWayland
-  home.pointerCursor = {
-    gtk.enable = true;
-    x11.enable = true;
+  # Fonts
+  fonts.packages = with pkgs; [
+    noto-fonts
+    noto-fonts-color-emoji
+    fira-code
+    jetbrains-mono
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.symbols-only
+  ];
 
-    package = pkgs.bibata-cursors;
-    name = "Bibata-Modern-Ice";
-    size = 24;
+  # HP printer support
+  services.printing = {
+    enable = true;
+    drivers = [
+      pkgs.hplipWithPlugin
+    ];
   };
 
-  # Home Manager
-  programs.home-manager.enable = true;
+  # System state version
+  system.stateVersion = "26.05";
 }
