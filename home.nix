@@ -1,150 +1,90 @@
 
-{ pkgs, ... }:
+{ config, pkgs, ... }:
+
 {
-  # Hardware configuration
-  imports = [
-    ./hardware-configuration.nix
-  ];
+  # User information
+  home.username = "astra";
+  home.homeDirectory = "/home/astra";
+  home.stateVersion = "26.05";
 
-  # Bootloader
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-
-  # Automatic garbage collection
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
+    # Packeges
+  home.packages = with pkgs; [
+    (thunar.override {
+      thunarPlugins = [
+        thunar-archive-plugin
+      ];
+    })
+        file-roller
+        tumbler
+        xdg-user-dirs
+        geany
+        gearlever
+        firefox
+        pdfarranger
+        vlc
+        fastfetch
+        localsend
+        libreoffice-fresh
+        hunspell
+        hunspellDicts.en_US
+        git
+        wget
+        curl
+        nano
+        fish
+        hplipWithPlugin
+        apparmor-utils
+        apparmor-bin-utils
   };
 
-  # Nix build optimization
-  nix.settings = {
-    max-jobs = 2;
-    cores = 3;
-    auto-optimise-store = true;
-
-    experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-  };
-
-  # ZRAM
-  zramSwap = {
-    enable = true;
-    algorithm = "lz4";
-    memoryPercent = 50;
-  };
-
-  # Hostname
-  networking.hostName = "nixos-astra";
-
-  # Networking
-  networking.networkmanager.enable = true;
-
-  # Firewall
-  networking.nftables.enable = true;
-
-  networking.firewall = {
-    enable = true;
-    allowedTCPPorts = [ 53317 ];
-    allowedUDPPorts = [ 53317 ];
-  };
-
-  # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
-
-  # GVFS and removable storage
-  services.gvfs.enable = true;
-  services.udisks2.enable = true;
-
-  # AMD graphics
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-  };
-
-  # AMD CPU microcode
-  hardware.cpu.amd.updateMicrocode = true;
-
-  # Bluetooth
-  hardware.bluetooth.enable = true;
-  services.blueman.enable = true;
-
-  # Power management
-  services.power-profiles-daemon.enable = true;
-  services.upower.enable = true;
-
-  # Audio
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-  };
-
-  services.pulseaudio.enable = false;
-
-  # Timezone
-  time.timeZone = "Asia/Kolkata";
-
-  # Niri system integration
-  programs.niri.enable = true;
-
-  # Greetd login manager
-  services.greetd = {
+  # Bash
+  programs.bash = {
     enable = true;
 
-    settings.default_session = {
-      command =
-        "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd niri-session";
-
-      user = "greeter";
+    shellAliases = {
+      btw = "echo i use nixos, btw";
     };
   };
 
-  # Polkit
-  security.polkit.enable = true;
-
-  # User
-  users.users.astra = {
-    isNormalUser = true;
-
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-      "video"
-      "audio"
-    ];
-  };
-
-  # AppArmor
-  security.apparmor.enable = true;
-
-  # AppImage support
-  programs.appimage = {
+  # GTK themes
+  gtk = {
     enable = true;
-    binfmt = true;
+
+    theme = {
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
+    };
+
+    iconTheme = {
+      name = "Papirus-Dark";
+      package = pkgs.papirus-icon-theme;
+    };
+
+    cursorTheme = {
+      name = "Bibata-Modern-Ice";
+      package = pkgs.bibata-cursors;
+      size = 24;
+    };
+
+    gtk3.extraConfig = {
+      gtk-application-prefer-dark-theme = 1;
+    };
+
+    gtk4.extraConfig = {
+      gtk-application-prefer-dark-theme = 1;
+    };
   };
 
-  # Fonts
-  fonts.packages = with pkgs; [
-    noto-fonts
-    noto-fonts-color-emoji
-    fira-code
-    jetbrains-mono
-    nerd-fonts.jetbrains-mono
-    nerd-fonts.symbols-only
-  ];
+  # Cursor for GTK, Niri, Wayland and XWayland
+  home.pointerCursor = {
+    gtk.enable = true;
+    x11.enable = true;
 
-  # HP printer support
-  services.printing = {
-    enable = true;
-    drivers = [
-      pkgs.hplipWithPlugin
-    ];
+    package = pkgs.bibata-cursors;
+    name = "Bibata-Modern-Ice";
+    size = 24;
   };
 
-  # System state version
-  system.stateVersion = "26.05";
+  # Home Manager
+  programs.home-manager.enable = true;
 }
