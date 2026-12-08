@@ -1,30 +1,23 @@
-
 { config, pkgs, ... }:
 
 {
   # User information
   home.username = "astra";
   home.homeDirectory = "/home/astra";
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
 
-    # Packeges
+  # Packeges
   home.packages = with pkgs; [
-    (thunar.override {
-      thunarPlugins = [
-        thunar-archive-plugin
-      ];
-    })
-        file-roller
-        tumbler
         xdg-user-dirs
         geany
         gearlever
         firefox
+        brave-origin
         pdfarranger
         vlc
         fastfetch
         localsend
-        libreoffice-fresh
+        libreoffice
         hunspell
         hunspellDicts.en_US
         git
@@ -33,21 +26,22 @@
         nano
         fish
         hplipWithPlugin
-  };
+        apparmor-utils
+  ];
 
   # Bash
   programs.bash = {
     enable = true;
 
     shellAliases = {
-      btw = "echo i use nixos, btw";
+      hi = "hello! boss";
     };
   };
 
   # GTK themes
   gtk = {
     enable = true;
-
+    
     theme = {
       name = "adw-gtk3-dark";
       package = pkgs.adw-gtk3;
@@ -75,6 +69,7 @@
 
   # Cursor for GTK, Niri, Wayland and XWayland
   home.pointerCursor = {
+    enable = true;
     gtk.enable = true;
     x11.enable = true;
 
