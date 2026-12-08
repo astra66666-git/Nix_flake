@@ -30,6 +30,7 @@ in
   security.apparmor = {
     enable = true;
     killUnconfinedConfinables = true;
+    enableCache = false;
     packages = [ pkgs.apparmor-profiles ];
 
     policies = {
@@ -37,8 +38,13 @@ in
         pkg = pkgs.vlc;
         extraRules = ''
           include <abstractions/audio>
+          /etc/machine-id r,
+          /sys/devices/** r,
           owner @{HOME}/.config/vlc/** rwk,
+          owner link /home/astra/.config/vlc/** -> /home/astra/.config/vlc/**,
           owner @{HOME}/.cache/vlc/** rwk,
+          owner /home/astra/.cache/mesa_shader_cache/** rwk,
+          owner /home/astra/.local/share/vlc/** rwk,
           owner @{HOME}/{Videos,Music,Downloads}/** r,
         '';
       };
